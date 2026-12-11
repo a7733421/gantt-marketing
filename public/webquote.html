@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>網站快速報價 — Team Gantt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f6f8;--surface:#fff;--surface2:#f0f1f4;--border:#e4e6eb;--border2:#d0d3db;--text:#1a1d23;--text2:#5a5f6e;--text3:#9099aa;--accent:#4f6ef7;--accent-dim:#eef1fe;--c:#0891b2;--c-dim:#ecfeff;--red:#b91c1c;--green:#0f7b4f;--amber:#b45309;--radius:14px}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-left{display:flex;align-items:center;gap:.875rem}
+.nav-logo{font-size:13px;font-weight:700;color:var(--text2);text-decoration:none;letter-spacing:.04em}
+.nav-logo span{color:var(--accent)}
+.nav-divider{width:1px;height:16px;background:var(--border2)}
+.nav-title{font-size:13px;font-weight:600}
+.nav-right{display:flex;align-items:center;gap:.75rem}
+.user-info{display:flex;align-items:center;gap:.5rem;font-size:13px;color:var(--text2)}
+.user-avatar{width:28px;height:28px;border-radius:50%;border:2px solid var(--border)}
+.logout-btn{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer}
+.logout-btn:hover{border-color:var(--accent);color:var(--accent)}
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;gap:.5rem;z-index:999;font-size:14px;color:var(--text3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite}
+#app{display:none}
+.wrap{max-width:1080px;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:22px;font-weight:700;margin-bottom:.25rem}
+.sub{font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.6}
+.tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--surface);font-size:13px;cursor:pointer;color:var(--text2)}
+.tab.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.pane{display:none}.pane.on{display:block}
+.layout{display:grid;grid-template-columns:1fr 380px;gap:1rem;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;margin-bottom:1rem}
+.card h2{font-size:15px;font-weight:700;margin-bottom:.75rem;color:#0f3d5e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label.f{display:block;font-size:12px;color:var(--text2);margin-bottom:3px}
+input[type=number],input[type=text],select{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+.hint{font-size:12px;color:var(--text3);line-height:1.6;margin-top:6px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.tier{border:1.5px solid var(--border);border-radius:10px;padding:10px;cursor:pointer;background:#fff}
+.tier.on{border-color:var(--c);background:var(--c-dim)}
+.tier b{font-size:14px}.tier .p{font-size:13px;color:var(--c);font-weight:700;margin:2px 0}
+.tier .d{font-size:12px;color:var(--text2);line-height:1.5}
+.mod{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border)}
+.mod:last-child{border-bottom:none}
+.mod .n{flex:1;font-size:13px}.mod .n small{display:block;color:var(--text3);font-size:11px;margin-top:1px}
+.mod .pr{font-size:13px;color:var(--text2);width:70px;text-align:right}
+.mod input{width:64px;text-align:center}
+.est{font-size:10px;background:#fef3c7;color:var(--amber);padding:1px 6px;border-radius:10px;margin-left:4px}
+.sum{position:sticky;top:64px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--border);text-align:right}
+th{font-size:11px;color:var(--text3);font-weight:600}
+td.l,th.l{text-align:left}
+.big{font-size:26px;font-weight:700;color:#0f3d5e;margin-top:.75rem}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+.row span:last-child{font-weight:600}
+.msg{font-size:13px;margin-top:.6rem;padding:8px 10px;border-radius:8px;background:var(--surface2);line-height:1.6}
+.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:none;background:var(--c);color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:.75rem;width:100%}
+.btn.g{background:#fff;color:var(--c);border:1px solid var(--c)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1d23;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;display:none;z-index:200}
+</style>
+</head>
+<body>
+<div class="loading-overlay" id="loading"><span class="spinner"></span> 載入中...</div>
+<div id="app">
+<nav>
+  <div class="nav-left"><a class="nav-logo" href="home.html"><span>TEAM</span> GANTT</a><div class="nav-divider"></div><div class="nav-title">網站快速報價</div></div>
+  <div class="nav-right"><div class="user-info"><img class="user-avatar" id="user-avatar" src="" alt=""><span id="user-name"></span></div><button class="logout-btn" onclick="doSignOut()">登出</button></div>
+</nav>
+<div class="wrap">
+  <h1>網站快速報價</h1>
+  <div class="sub">依 2022～2026 年公司報價單（其他行業 91 份、宜花東民宿報價單）與 2026 年同業公開行情整理。選好項目就會算出報價單上的「總計（原價）」與「專案價」，可以直接複製文字貼給客戶。</div>
+  <div class="tabs"><button class="tab on" data-t="corp">其他行業（企業／商家）</button><button class="tab" data-t="bnb">民宿固定方案</button><button class="tab" data-t="ref">行情與規則</button></div>
+
+  <div class="pane on" id="p_corp">
+    <div class="layout">
+      <div>
+        <div class="card"><h2>① 客戶</h2>
+          <div class="grid">
+            <div><label class="f">客戶名稱</label><input type="text" id="cName" placeholder="例：○○有限公司"></div>
+            <div><label class="f">行業（比對歷史行情）</label><select id="cInd"></select></div>
+            <div><label class="f">網站總頁數（含首頁）</label><input type="number" id="cPages" min="1" value="10"></div>
+            <div><label class="f">主機年數</label><select id="cYears"><option value="1">1 年</option><option value="2">2 年</option><option value="3">3 年</option><option value="5">5 年</option></select></div>
+            <div><label class="f">加購語系數（不含中文）</label><input type="number" id="cLang" min="0" value="0"></div>
+          </div>
+        </div>
+        <div class="card"><h2>② 版型等級</h2><div class="tiers" id="tiers"></div></div>
+        <div class="card"><h2>③ 加購功能（填數量）</h2><div id="mods"></div>
+          <div class="hint">標 <span class="est">推估</span> 的單價是依同業行情推估的，報價前請先確認。</div></div>
+      </div>
+      <div class="sum"><div class="card"><h2>報價結果</h2>
+        <table><thead><tr><th class="l">項目</th><th>數量</th><th>小計</th></tr></thead><tbody id="lines"></tbody></table>
+        <div class="big" id="oPrice"></div>
+        <div style="margin-top:.5rem">
+          <div class="row"><span>網站設計原價</span><span id="oDesignOrig"></span></div>
+          <div class="row"><span>主機空間</span><span id="oHost"></span></div>
+          <div class="row"><span>報價單「總計」（原價）</span><span id="oOrig"></span></div>
+          <div class="row"><span>報價單「專案價」</span><span id="oFinal" style="color:var(--c)"></span></div>
+        </div>
+        <div class="msg" id="oInd"></div>
+        <div style="margin-top:.75rem;font-size:13px;font-weight:700">付款分期</div>
+        <div class="row"><span>簽約定金（三日內）</span><span id="pay1"></span></div>
+        <div class="row"><span>前置設計訂金</span><span id="pay2"></span></div>
+        <div class="row"><span>上線前尾款</span><span id="pay3"></span></div>
+        <button class="btn" id="bCopy">複製報價文字（貼 LINE）</button>
+        <button class="btn g" id="bReset">重新開始</button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p_bnb">
+    <div class="card"><h2>民宿網站固定方案（2024 範本，2024～2026 報價單驗證）</h2>
+      <table><thead><tr><th class="l">方案</th><th class="l">主要架構</th><th>原價</th><th>優惠價</th></tr></thead><tbody id="bnbRows"></tbody></table>
+      <div class="hint">主機 T3 專線：依「報價單工具」現行價格（宜蘭 8,000／花東 10,000 一年）。照片文字修改、專屬網址、鄉鎮文字連結曝光為贈送。<br>收款：簽約定金 5,000 → 拍攝當日收五成 → 上線前結清；工期為拍攝後 12～15 個工作天，測試看版 2 週。</div>
+    </div>
+  </div>
+
+  <div class="pane" id="p_ref">
+    <div class="card"><h2>各行業歷史專案價（含第一年主機，2022～2026）</h2>
+      <table><thead><tr><th class="l">行業</th><th>份數</th><th>中位數</th><th>最低</th><th>最高</th></tr></thead><tbody id="indRows"></tbody></table>
+      <div class="hint">整體 91 份：一半落在 37,888～72,888，中位數 56,888；專案價約為總計的 42%；年度中位數 2023～2026 持平在 56,000～60,888。</div>
+    </div>
+    <div class="card"><h2>2026 同業公開行情</h2>
+      <table><thead><tr><th class="l">項目</th><th class="l">同業</th><th class="l">本公司</th></tr></thead><tbody id="mktRows"></tbody></table>
+      <div class="hint">來源：多米諾、蘋果網頁設計、新視野、甫東科技、PRO360 的 2026 年公開報價頁。</div>
+    </div>
+    <div class="card"><h2>報價規則</h2><div id="rules" style="font-size:13px;line-height:1.8;color:var(--text2)"></div></div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var QK={
+  mult:2.6, page:1500, langRate:0.4, langMin:20000, host:10000, deposit:10000, tailRate:0.45,
+  tiers:[
+    {k:'基礎版',p:15000,inc:5,d:'靜態首頁一張大圖＋簡介＋服務／產品靜態頁＋聯絡資訊＋FB/LINE/CALL，無後台。',h:'歷史 13,888～16,888'},
+    {k:'標準版',p:35000,inc:8,d:'首頁四張輪播＋浮動按鈕＋簡介＋產品靜態頁＋圖文最新消息（後台）。',h:'歷史 31,888～55,000'},
+    {k:'進階版',p:55000,inc:12,d:'標準版＋相簿寫真／實績案例＋線上諮詢表單＋多分類產品頁。',h:'歷史 62,888～82,000'},
+    {k:'客製版',p:90000,inc:15,d:'全客製視覺、特殊版型或系統功能，需另附架構表逐項估。',h:'歷史 115,888～267,888'}
+  ],
+  mods:[
+    {k:'news',n:'圖文最新消息（後台）',p:6000,s:'標準版以上已內含'},
+    {k:'album',n:'相簿寫真／實績案例（後台）',p:6000,s:'進階版以上已內含'},
+    {k:'form',n:'線上諮詢／詢價表單',p:3000,s:'進階版以上已內含'},
+    {k:'cata',n:'產品目錄後台（自行分類上架）',p:10000,s:'',e:1},
+    {k:'video',n:'嵌入影片（每組）',p:5000,s:'',e:1},
+    {k:'slide',n:'首頁輪播加圖（每張）',p:1000,s:'同業 3,000/張'},
+    {k:'cart',n:'購物車（不含金流）',p:30000,s:'同業 15,000～80,000',e:1},
+    {k:'pay',n:'信用卡金流串接（每家）',p:12000,s:'同業 10,000～30,000',e:1},
+    {k:'ship',n:'物流／宅配串接（每家）',p:10000,s:'同業 5,000～30,000',e:1},
+    {k:'member',n:'會員系統',p:30000,s:'同業 20,000～50,000',e:1},
+    {k:'book',n:'線上預約／報名系統',p:20000,s:'同業 30,000～50,000',e:1},
+    {k:'logo',n:'LOGO 設計',p:8000,s:'',e:1},
+    {k:'photo',n:'企業攝影（每場）',p:8000,s:'同業 10,000～60,000/場'}
+  ],
+  ind:[['不指定',0,0,0,0],['建設／建築／營造',19,61888,51888,115888],['室內設計／設計公司',10,52444,23888,111288],['食品／農產／餐飲',8,55388,24000,119888],['製造／工業／科技／貿易',18,50444,18888,97400],['觀光／休閒／租車／運動',9,44000,21888,68000],['小型工作室／美業／花藝',5,32000,25888,102888],['公部門／教育／協會／醫療',6,80388,42000,277888]],
+  bnb:[['A／A2','靜態首頁＋最新消息＋簡介＋房型 1 頁＋訂房須知＋節慶／景點導覽＋交通＋標章＋FB/LINE/CALL（範本 elbnb.com/24JanWA、24JanWA2）',57000,18000],['B','滿版形象首頁＋簡介 2 圖輪播＋房型大圖輪播＋其餘同 A（24JanWB）',69000,24000],['C','首頁 4 大圖＋4 小圖動畫＋導覽選單 6 顆＋客房導覽頁＋動態房型多頁（24JanWC）',91000,35000],['客製','隱藏式選單＋動態首頁＋浮動按鈕＋客房導覽，可加相片寫真、圖文最新消息','逐案','逐案']],
+  mkt:[['一頁式網站','10,000～45,000','基礎版 15,888 起'],['套版形象網站','15,000～60,000','基礎／標準版'],['RWD 形象網站（簡易設計）','48,000～55,000','標準版 約 45,000～55,000'],['半客製形象網站','60,000～150,000','進階版 約 58,000～92,000（偏低）'],['全客製形象網站','150,000～500,000+','客製版 約 100,000～280,000（偏低）'],['購物網站（客製）','150,000～400,000','標準版＋購物車＋金流 約 90,000（明顯偏低）'],['民宿／預約型網站','120,000～250,000','A／B／C 18,000～35,000（走量）'],['超出頁數','3,000～10,000／頁','1,500／頁（偏低）'],['主機','共享主機 3,000～10,000／年','8,000～10,000／年（含圖文修改）'],['年度維護','8,000～25,000／年','含在主機費內']],
+  rules:['報價單一律列兩個價：「總計（原價）」與「專案價」。原價 ≈ 設計專案價 × 2.6 ＋ 主機。','專案價尾數用 888（例如 56,888），議價時再退到整數。','費用拆成：前台網站設計＋後台系統建置（同一個價）、T3 主機（含照片文字修改）、獨立網址（贈送）。','多年約主機直接乘年數，不另打折。','報價單寫優惠截止日（通常 7～14 天）。','企業案付款：簽約定金 10,000 → 前置設計訂金（約餘額 55%）→ 上線前尾款（約餘額 45%）。','工期：看版 14～21 個工作天、程式 21～30 個工作天，測試網址開 2 週。','終止：設計階段收定金、程式階段收八成、看版階段收全額（皆扣除主機年費）。']
+};
+var tier='標準版', qty={};
+function $(i){return document.getElementById(i);}
+function num(n){return Math.round(n).toLocaleString('en-US');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none';},1800);}
+function tierObj(){return QK.tiers.filter(function(t){return t.k===tier;})[0];}
+function calc(){
+  var t=tierObj(),pages=Math.max(Number($('cPages').value)||0,0),extra=Math.max(pages-t.inc,0),L=[],sub=0;
+  L.push([t.k+' 基本費（內含 '+t.inc+' 頁）',1,t.p]);
+  if(extra)L.push(['超出頁數',extra,QK.page]);
+  QK.mods.forEach(function(m){var q=Number(qty[m.k])||0;if(q>0)L.push([m.n,q,m.p]);});
+  L.forEach(function(x){sub+=x[1]*x[2];});
+  var lang=Math.max(Number($('cLang').value)||0,0);
+  if(lang){var lp=Math.max(QK.langMin,Math.round(sub*QK.langRate/1000)*1000);L.push(['多語系（每語系）',lang,lp]);sub+=lang*lp;}
+  var price=sub>0?Math.floor(sub/1000)*1000+888:0, dOrig=Math.ceil(price*QK.mult/1000)*1000, yrs=Number($('cYears').value)||1, host=yrs*QK.host;
+  var fin=price+host, orig=dOrig+host, p1=Math.min(QK.deposit,fin), p3=Math.floor((fin-p1)*QK.tailRate/1000)*1000, p2=fin-p1-p3;
+  return {t:t,L:L,price:price,dOrig:dOrig,host:host,yrs:yrs,fin:fin,orig:orig,p:[p1,p2,p3],pages:pages};
+}
+function render(){
+  $('tiers').innerHTML=QK.tiers.map(function(t){return '<div class="tier'+(t.k===tier?' on':'')+'" data-k="'+t.k+'"><b>'+t.k+'</b><div class="p">'+num(t.p)+' 起｜內含 '+t.inc+' 頁</div><div class="d">'+esc(t.d)+'<br><span style="color:var(--text3)">'+t.h+'</span></div></div>';}).join('');
+  var r=calc();
+  $('lines').innerHTML=r.L.map(function(x){return '<tr><td class="l">'+esc(x[0])+'</td><td>'+x[1]+'</td><td>'+num(x[1]*x[2])+'</td></tr>';}).join('');
+  $('oPrice').innerHTML='網站專案價 NT$ '+num(r.price)+'<div style="font-size:12px;font-weight:400;color:var(--text3)">尾數取 888</div>';
+  $('oDesignOrig').textContent=num(r.dOrig);$('oHost').textContent=num(r.host)+'（'+r.yrs+' 年）';$('oOrig').textContent=num(r.orig);$('oFinal').textContent=num(r.fin);
+  $('pay1').textContent=num(r.p[0]);$('pay2').textContent=num(r.p[1]);$('pay3').textContent=num(r.p[2]);
+  var ind=QK.ind.filter(function(x){return x[0]===$('cInd').value;})[0],m='';
+  if(ind&&ind[1]){var cmp=r.price+QK.host;
+    m=esc(ind[0])+'（'+ind[1]+' 份）含一年主機的專案價：中位 '+num(ind[2])+'，範圍 '+num(ind[3])+'～'+num(ind[4])+'。<br>這次換算成一年主機是 '+num(cmp)+'，'+(cmp<ind[3]?'<b style="color:var(--red)">低於這個行業的歷史最低價</b>':(cmp>ind[2]*1.5?'<b style="color:var(--amber)">明顯高於中位數，請確認客戶預算</b>':'<b style="color:var(--green)">在這個行業的正常範圍內 ✓</b>'));}
+  else m='選擇行業後，可以對照這個行業過去的成交價。';
+  $('oInd').innerHTML=m;
+}
+function text(){
+  var r=calc(),s='【'+($('cName').value||'客戶')+'｜網站建置報價】\n版型：'+r.t.k+'（共 '+r.pages+' 頁）\n';
+  r.L.forEach(function(x){s+='・'+x[0]+(x[1]>1?' ×'+x[1]:'')+'\n';});
+  s+='\n前台網站設計＋後台系統建置：原價 '+num(r.dOrig)+'\nT3 主機空間（含照片文字修改）'+r.yrs+' 年：'+num(r.host)+'\n總計 '+num(r.orig)+' 元，專案價 '+num(r.fin)+' 元\n\n付款：簽約定金 '+num(r.p[0])+'／前置設計訂金 '+num(r.p[1])+'／上線前尾款 '+num(r.p[2]);
+  return s;
+}
+function init(){
+  $('cInd').innerHTML=QK.ind.map(function(x){return '<option>'+x[0]+'</option>';}).join('');
+  $('mods').innerHTML=QK.mods.map(function(m){return '<div class="mod"><div class="n">'+esc(m.n)+(m.e?'<span class="est">推估</span>':'')+(m.s?'<small>'+esc(m.s)+'</small>':'')+'</div><div class="pr">'+num(m.p)+'</div><input type="number" min="0" value="0" data-m="'+m.k+'"></div>';}).join('');
+  $('bnbRows').innerHTML=QK.bnb.map(function(b){return '<tr><td class="l"><b>'+b[0]+'</b></td><td class="l">'+esc(b[1])+'</td><td>'+(typeof b[2]==='number'?num(b[2]):b[2])+'</td><td><b>'+(typeof b[3]==='number'?num(b[3]):b[3])+'</b></td></tr>';}).join('');
+  $('indRows').innerHTML=QK.ind.slice(1).map(function(x){return '<tr><td class="l">'+x[0]+'</td><td>'+x[1]+'</td><td><b>'+num(x[2])+'</b></td><td>'+num(x[3])+'</td><td>'+num(x[4])+'</td></tr>';}).join('');
+  $('mktRows').innerHTML=QK.mkt.map(function(x){return '<tr><td class="l">'+x[0]+'</td><td class="l">'+x[1]+'</td><td class="l">'+x[2]+'</td></tr>';}).join('');
+  $('rules').innerHTML=QK.rules.map(function(r,i){return (i+1)+'. '+esc(r);}).join('<br>');
+  document.querySelector('.tabs').onclick=function(e){var t=e.target.getAttribute('data-t');if(!t)return;document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b===e.target);});document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p_'+t);});};
+  $('tiers').onclick=function(e){var c=e.target.closest('.tier');if(c){tier=c.getAttribute('data-k');render();}};
+  document.addEventListener('input',function(e){var k=e.target.getAttribute('data-m');if(k)qty[k]=e.target.value;render();});
+  document.addEventListener('change',render);
+  $('bCopy').onclick=function(){var x=text();if(navigator.clipboard)navigator.clipboard.writeText(x).then(function(){toast('已複製');},function(){prompt('請手動複製',x);});else prompt('請手動複製',x);};
+  $('bReset').onclick=function(){qty={};tier='標準版';$('cName').value='';$('cPages').value=10;$('cLang').value=0;$('cYears').value='1';$('cInd').selectedIndex=0;document.querySelectorAll('[data-m]').forEach(function(i){i.value=0;});render();};
+  render();
+}
+init();
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+const firebaseConfig = {
+  apiKey: "AIzaSyCCh5iJrxM3wRX3hp9iRLLq2RrFuAV_Zh4",
+  authDomain: "gantt-marketing.firebaseapp.com",
+  projectId: "gantt-marketing",
+  storageBucket: "gantt-marketing.firebasestorage.app",
+  messagingSenderId: "966398251503",
+  appId: "1:966398251503:web:d6a2173863f9ca1cfd261a"
+};
+const ALLOWED_EMAILS = ["webview168@gmail.com","mimo.jsm@gmail.com","am578222@gmail.com","amy.ete@gmail.com","annie907120@gmail.com","bellsugar@gmail.com","maggie80405@gmail.com","miemie686@gmail.com","s0912656315@gmail.com","teresaho0901@gmail.com","a7733421@gmail.com","vivi7733421@gmail.com"];
+const auth = getAuth(initializeApp(firebaseConfig));
+onAuthStateChanged(auth, (user) => {
+  if (user && ALLOWED_EMAILS.includes(user.email)) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('user-name').textContent = user.displayName || user.email;
+    if (user.photoURL) document.getElementById('user-avatar').src = user.photoURL;
+  } else if (user) {
+    signOut(auth).finally(() => location.replace('home.html'));
+  } else {
+    location.replace('home.html');
+  }
+});
+window.doSignOut = () => signOut(auth);
+</script>
+</body>
+</html>
